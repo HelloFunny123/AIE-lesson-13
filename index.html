@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>🧠 AI Lesson 13 – Neural Networks | Interactive Class</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Nunito', 'Poppins', sans-serif;
+            background: linear-gradient(160deg, #e8eaf6 0%, #fce4ec 30%, #e0f2f1 60%, #fff8e1 100%);
+            min-height: 100vh;
+            padding: 1.8rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .main-app {
+            max-width: 1350px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-radius: 48px;
+            box-shadow: 0 30px 65px rgba(0, 20, 50, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            padding: 2rem 2.2rem 2.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .top-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffffec;
+            border-radius: 36px;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.04);
+            gap: 1.5rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand i {
+            font-size: 2.8rem;
+            color: #3949ab;
+            filter: drop-shadow(0 6px 10px rgba(57, 73, 171, 0.35));
+        }
+        .brand h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .players-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2rem;
+        }
+        .player-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #f8f9ff;
+            border-radius: 60px;
+            padding: 0.7rem 1.6rem 0.7rem 0.9rem;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        .player-card.active-turn {
+            border: 2px solid #f9ca24;
+            box-shadow: 0 0 24px #f9ca2490;
+            background: #fffde7;
+            animation: glowPulse 1.2s infinite alternate;
+        }
+        @keyframes glowPulse {
+            from {
+                box-shadow: 0 0 18px #f9ca2470;
+            }
+            to {
+                box-shadow: 0 0 30px #f9ca24b8;
+            }
+        }
+        .avatar-btn {
+            font-size: 2.6rem;
+            background: white;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.07);
+            cursor: pointer;
+            border: none;
+            outline: none;
+            line-height: 1;
+            transition: 0.2s;
+        }
+        .avatar-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 24px rgba(57, 73, 171, 0.28);
+        }
+        .player-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .player-name-input {
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            font-size: 1.05rem;
+            width: 120px;
+            outline: none;
+            font-family: 'Nunito', sans-serif;
+            border-bottom: 2px dashed #9fa8da;
+            padding: 3px 6px;
+        }
+        .player-score {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #2d2b4e;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .player-score i {
+            color: #f7b731;
+        }
+        .avatar-popup {
+            display: none;
+            position: absolute;
+            top: 70px;
+            left: 0;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: 14px;
+            z-index: 100;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            border: 1px solid #ddd;
+        }
+        .avatar-popup.show {
+            display: grid;
+        }
+        .avatar-option {
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 16px;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .avatar-option:hover {
+            background: #e8eaf6;
+            transform: scale(1.2);
+        }
+        .module-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .module-tab {
+            background: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.04);
+            color: #1a237e;
+            background: #ffffffdd;
+            backdrop-filter: blur(8px);
+        }
+        .module-tab.active {
+            background: #1a237e;
+            color: white;
+            box-shadow: 0 16px 28px #1a237e50;
+            transform: translateY(-2px);
+        }
+        .module-content {
+            background: white;
+            border-radius: 40px;
+            padding: 2rem 2.2rem;
+            box-shadow: 0 22px 40px rgba(0, 0, 0, 0.05);
+            display: none;
+            animation: fadeSlide 0.35s ease;
+        }
+        .module-content.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0.4;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .theory-block h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2c2547;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .theory-block h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #3d348b;
+            margin: 1.2rem 0 0.6rem;
+        }
+        .theory-block p {
+            font-size: 1.1rem;
+            line-height: 1.75;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        .theory-block ul,
+        .theory-block ol {
+            margin-left: 1.5rem;
+            line-height: 2;
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+        .expand-btn {
+            background: #e8eaf6;
+            border: none;
+            border-radius: 30px;
+            padding: 0.6rem 1.4rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #1a237e;
+            margin: 0.8rem 0 1.2rem;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .expand-btn:hover {
+            background: #c5cae9;
+        }
+        .extra-detail {
+            background: #fafbff;
+            padding: 1.3rem;
+            border-radius: 20px;
+            margin: 1rem 0;
+            display: none;
+            border-left: 6px solid #3949ab;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+        .extra-detail.show {
+            display: block;
+        }
+        .highlight-box {
+            background: #fff9c4;
+            border-radius: 20px;
+            padding: 1rem 1.4rem;
+            margin: 1rem 0;
+            font-weight: 600;
+            border: 2px dashed #f9a825;
+        }
+        .demo-box {
+            background: #e0f2f1;
+            border-radius: 20px;
+            padding: 1.2rem 1.6rem;
+            margin: 1.2rem 0;
+            border: 2px solid #80cbc4;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        .demo-box i {
+            font-size: 2.5rem;
+            color: #00897b;
+            margin-bottom: 0.5rem;
+        }
+        .activity-card {
+            background: #fce4ec;
+            border-radius: 20px;
+            padding: 1.4rem 1.6rem;
+            margin: 1rem 0;
+            border: 2px solid #f48fb1;
+        }
+        .activity-card h4 {
+            color: #880e4f;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .activity-card ul {
+            margin-left: 1.2rem;
+            line-height: 1.9;
+            font-size: 0.95rem;
+        }
+        .neuron-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+        .neuron-node {
+            background: linear-gradient(135deg, #5c6bc0, #3949ab);
+            color: white;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.4rem;
+            box-shadow: 0 8px 20px rgba(57, 73, 171, 0.3);
+            transition: 0.3s;
+        }
+        .neuron-node:hover {
+            transform: scale(1.15);
+            box-shadow: 0 12px 28px rgba(57, 73, 171, 0.5);
+        }
+        .connection-line {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            color: #5c6bc0;
+            font-weight: 700;
+        }
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.2rem 0;
+        }
+        .app-card {
+            background: #f0f4ff;
+            border-radius: 20px;
+            padding: 1.2rem;
+            text-align: center;
+            border: 2px solid #c5cae9;
+            transition: 0.2s;
+        }
+        .app-card i {
+            font-size: 2rem;
+            color: #3949ab;
+            margin-bottom: 0.6rem;
+        }
+        .app-card strong {
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin: 1.2rem 0;
+        }
+        .tip-card {
+            background: #fff8e1;
+            border-radius: 20px;
+            padding: 1.2rem;
+            text-align: center;
+            border: 2px solid #ffe082;
+        }
+        .tip-card i {
+            font-size: 2rem;
+            color: #f57f17;
+            margin-bottom: 0.5rem;
+        }
+        .tip-card strong {
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #e65100;
+        }
+        .quiz-area {
+            margin-top: 2rem;
+            background: #f9f7ff;
+            border-radius: 32px;
+            padding: 1.8rem;
+        }
+        .quiz-area h3 {
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: #3d348b;
+        }
+        .level-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .level-btn {
+            background: white;
+            border: 2px solid #9fa8da;
+            border-radius: 30px;
+            padding: 0.5rem 1.4rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1a237e;
+        }
+        .level-btn.selected {
+            background: #3949ab;
+            color: white;
+            border-color: #3949ab;
+        }
+        .quiz-play-area {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem;
+            text-align: center;
+        }
+        .turn-indicator {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            padding: 0.4rem 1.2rem;
+            background: #fff3cd;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1.2rem 0;
+        }
+        .answer-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+        .answer-btn {
+            font-size: 1.3rem;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .answer-btn:active {
+            transform: scale(0.95);
+        }
+        .btn-yes {
+            background: #00b894;
+            color: white;
+        }
+        .btn-no {
+            background: #d63031;
+            color: white;
+        }
+        .btn-yes:hover {
+            background: #00a381;
+        }
+        .btn-no:hover {
+            background: #c52222;
+        }
+        .feedback-message {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+        .score-summary {
+            margin-top: 1.2rem;
+            font-weight: 600;
+            background: #f5f5f5;
+            border-radius: 20px;
+            padding: 0.6rem 1rem;
+            display: inline-block;
+        }
+        @media (max-width: 750px) {
+            .top-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .neuron-diagram {
+                flex-direction: column;
+                align-items: center;
+            }
+            .connection-line {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-app">
+        <!-- HEADER -->
+        <div class="top-header">
+            <div class="brand">
+                <i class="fas fa-brain"></i>
+                <h1>AI Lesson 13</h1>
+            </div>
+            <div class="players-panel">
+                <div class="player-card" id="player1Card">
+                    <button class="avatar-btn" id="avatar1Btn">🐱</button>
+                    <div class="player-info">
+                        <input type="text" class="player-name-input" id="player1Name" value="Minh" placeholder="Name...">
+                        <div class="player-score"><i class="fas fa-star"></i> <span id="player1GlobalScore">0</span></div>
+                    </div>
+                </div>
+                <div class="player-card" id="player2Card">
+                    <button class="avatar-btn" id="avatar2Btn">🐶</button>
+                    <div class="player-info">
+                        <input type="text" class="player-name-input" id="player2Name" value="Trân" placeholder="Name...">
+                        <div class="player-score"><i class="fas fa-star"></i> <span id="player2GlobalScore">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="avatar-popup" id="avatarPopup"></div>
+
+        <!-- MODULE TABS -->
+        <div class="module-tabs">
+            <button class="module-tab active" data-module="1"><i class="fas fa-brain"></i> 1. Inspired by the Brain</button>
+            <button class="module-tab" data-module="2"><i class="fas fa-project-diagram"></i> 2. How Neurons Work</button>
+            <button class="module-tab" data-module="3"><i class="fas fa-lightbulb"></i> 3. How Networks Learn</button>
+            <button class="module-tab" data-module="4"><i class="fas fa-globe"></i> 4. Real-World & Wrap-Up</button>
+        </div>
+
+        <!-- MODULE 1 -->
+        <div class="module-content active" id="module1Content">
+            <div class="theory-block">
+                <h2><i class="fas fa-brain" style="color:#3949ab;"></i> Neural Networks: Inspired by the Brain</h2>
+                <p><strong>Neural networks</strong> are a type of AI that is directly inspired by the human brain. Just like your brain has billions of tiny cells called <strong>neurons</strong> that work together to help you think, learn, and remember, a neural network has artificial "neurons" that work together to solve problems.</p>
+                <p>The human brain is the most powerful learning machine we know. Scientists looked at how the brain works – with neurons sending electrical signals to each other through connections – and thought: "What if we could build a computer system that works the same way?" That's exactly what a neural network is!</p>
+                <button class="expand-btn" onclick="toggleDetail('detail1a')">📘 Analogy: A Network of Lights</button>
+                <div id="detail1a" class="extra-detail">
+                    <p>💡 Imagine a huge room filled with thousands of light bulbs connected by wires. Each light bulb can be bright, dim, or completely off. When you want the network to recognize a cat, certain bulbs light up in a specific pattern. For a dog, a different pattern appears. The "learning" happens when the network adjusts which bulbs get brighter or dimmer based on the examples it sees – just like your brain strengthens or weakens connections between neurons when you learn something new!</p>
+                </div>
+                <div class="demo-box">
+                    <i class="fas fa-eye"></i><br>
+                    <strong>Warm‑up Idea:</strong> Show pictures of the human brain with its wrinkled cortex and branching neurons. Ask: "Did you know that the AI in your phone is designed to work like this?" It's a powerful moment of connection between biology and technology!
+                </div>
+                <h3>🧬 Key Similarities Between Brains and Neural Networks</h3>
+                <ul>
+                    <li><strong>Neurons:</strong> Both have cells/units that process and transmit information.</li>
+                    <li><strong>Connections (Synapses):</strong> Both have pathways that carry signals between neurons.</li>
+                    <li><strong>Learning:</strong> Both learn by strengthening or weakening connections based on experience.</li>
+                    <li><strong>Layers:</strong> Both process information in stages – from simple features to complex understanding.</li>
+                    <li><strong>Parallel Processing:</strong> Both can handle many signals at once, not just one at a time.</li>
+                </ul>
+                <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Neural networks are not exact copies of the brain – they're simplified mathematical models inspired by how real neurons work together. The brain is far more complex, but even this simplified version can do amazing things!</div>
+            </div>
+            <div class="quiz-area" id="quizMod1">
+                <h3>🧠 Quiz: Brain Inspiration – True or False</h3>
+                <div class="level-selector" id="mod1Levels">
+                    <button class="level-btn selected" data-level="easy">🌱 Easy</button>
+                    <button class="level-btn" data-level="medium">🌿 Medium</button>
+                    <button class="level-btn" data-level="hard">🌳 Hard</button>
+                </div>
+                <div id="mod1QuizContainer"></div>
+            </div>
+        </div>
+
+        <!-- MODULE 2 -->
+        <div class="module-content" id="module2Content">
+            <div class="theory-block">
+                <h2><i class="fas fa-project-diagram" style="color:#e65100;"></i> How Neurons & Connections Work</h2>
+                <p>Let's look closer at the building blocks of a neural network. An artificial neuron is a simple unit that receives inputs, does a small calculation, and sends an output to the next neurons – just like a real neuron fires a signal.</p>
+                <h3>🧩 Parts of an Artificial Neuron</h3>
+                <ul>
+                    <li><strong>Inputs:</strong> Signals coming in – like pixel values from an image or words from a sentence. Each input has a <strong>weight</strong> (importance level).</li>
+                    <li><strong>Weights:</strong> Numbers that tell the neuron how important each input is. Think of weights like volume knobs – some inputs are "louder" than others.</li>
+                    <li><strong>Sum & Activation:</strong> The neuron adds up all the weighted inputs. If the total is high enough, the neuron "fires" (activates) and sends a signal forward.</li>
+                    <li><strong>Output:</strong> The signal that goes to the next layer of neurons.</li>
+                </ul>
+                <div class="neuron-diagram">
+                    <div class="neuron-node">📥<br><small>Input</small></div>
+                    <div class="connection-line">→</div>
+                    <div class="neuron-node">⚖️<br><small>Weight</small></div>
+                    <div class="connection-line">→</div>
+                    <div class="neuron-node">➕<br><small>Sum</small></div>
+                    <div class="connection-line">→</div>
+                    <div class="neuron-node">🔥<br><small>Activate</small></div>
+                    <div class="connection-line">→</div>
+                    <div class="neuron-node">📤<br><small>Output</small></div>
+                </div>
+                <button class="expand-btn" onclick="toggleDetail('detail2')">🔍 Deeper: What are "layers"?</button>
+                <div id="detail2" class="extra-detail">
+                    <p>🏗️ Neural networks are organized in <strong>layers</strong>:</p>
+                    <ul>
+                        <li><strong>Input Layer:</strong> Receives the raw data (e.g., pixels of an image). Each input is one neuron.</li>
+                        <li><strong>Hidden Layers:</strong> The middle layers where the magic happens. Each hidden layer learns to detect more complex patterns – the first might detect edges, the next shapes, the next whole objects.</li>
+                        <li><strong>Output Layer:</strong> The final layer that gives the answer – "this is a cat" or "this is a dog."</li>
+                    </ul>
+                    <p>The more hidden layers a network has, the "deeper" it is – that's where the term <strong>Deep Learning</strong> comes from!</p>
+                </div>
+                <h3>🎨 Creative Activity: Build Your Own Neural Network Model</h3>
+                <div class="activity-card">
+                    <h4><i class="fas fa-paint-brush"></i> Visualize Connections</h4>
+                    <p>Use paper, markers, or craft materials (pipe cleaners, beads, string) to create your own representation of a neural network. Here are some ideas:</p>
+                    <ul>
+                        <li><strong>Drawing:</strong> Draw circles (neurons) connected by lines (connections). Label the input, hidden, and output layers. Use different colors for strong vs. weak connections.</li>
+                        <li><strong>Craft Model:</strong> Use beads as neurons and pipe cleaners as connections. Build a 3D model showing how signals flow from input to output.</li>
+                        <li><strong>Human Model:</strong> Stand in a line with friends – each person is a neuron. Pass a message along by whispering. See how the message changes as it moves through the "network"!</li>
+                    </ul>
+                </div>
+                <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Neurons are simple calculators. Their power comes from being connected in huge numbers – just like ants in a colony achieve amazing things together.</div>
+            </div>
+            <div class="quiz-area" id="quizMod2">
+                <h3>⚙️ Quiz: Neurons & Layers – True or False</h3>
+                <div class="level-selector" id="mod2Levels">
+                    <button class="level-btn selected" data-level="easy">🍏 Easy</button>
+                    <button class="level-btn" data-level="medium">🍊 Medium</button>
+                    <button class="level-btn" data-level="hard">🍋 Hard</button>
+                </div>
+                <div id="mod2QuizContainer"></div>
+            </div>
+        </div>
+
+        <!-- MODULE 3 -->
+        <div class="module-content" id="module3Content">
+            <div class="theory-block">
+                <h2><i class="fas fa-lightbulb" style="color:#6a1b9a;"></i> How Neural Networks Learn</h2>
+                <p>Learning in a neural network is all about <strong>adjusting the weights</strong>. At first, the weights are random – the network guesses. Then, it compares its guess to the correct answer, calculates the error, and adjusts the weights to do better next time. This process is called <strong>training</strong>.</p>
+                <h3>🔄 The Learning Process (Simplified)</h3>
+                <ol>
+                    <li><strong>Forward Pass:</strong> Input data flows through the network. Each neuron does its calculation and passes the signal forward. The output layer gives a prediction – maybe "70% sure it's a cat."</li>
+                    <li><strong>Calculate Error:</strong> The network compares its prediction to the true label. If the image was actually a dog, the error is big: "You were wrong by 70%!"</li>
+                    <li><strong>Backward Pass (Backpropagation):</strong> The error travels backward through the network. Each weight gets adjusted a tiny bit to reduce the error next time. Weights that contributed to the wrong answer get turned down; weights that would have helped get turned up.</li>
+                    <li><strong>Repeat:</strong> This process repeats thousands or millions of times with many examples. Slowly, the network gets better and better – just like practicing a skill!</li>
+                </ol>
+                <button class="expand-btn" onclick="toggleDetail('detail3a')">📘 Analogy: Learning to Shoot a Basketball</button>
+                <div id="detail3a" class="extra-detail">
+                    <p>🏀 Imagine you're learning to shoot a basketball. At first, your shots go everywhere – too hard, too soft, too left, too right. Each time you miss, your brain notes: "That was too hard – use less force next time." Over hundreds of attempts, your brain fine‑tunes your muscles (the "weights") until you can sink baskets consistently. Neural networks learn the same way – they make mistakes, measure how far off they were, and adjust – over and over until they become accurate.</p>
+                </div>
+                <h3>🧪 Guided Discussion: How Does Your Model Learn?</h3>
+                <div class="activity-card">
+                    <h4><i class="fas fa-comments"></i> Reflection Questions for Your Creation</h4>
+                    <ul>
+                        <li>How does your model represent the <strong>connections between neurons</strong>?</li>
+                        <li>How does <strong>information flow</strong> through your model – from input to output?</li>
+                        <li>Can you explain how your model might <strong>learn</strong>? Which connections would get stronger or weaker?</li>
+                        <li>What would happen if you added <strong>more layers</strong> to your network?</li>
+                    </ul>
+                </div>
+                <div class="demo-box">
+                    <i class="fas fa-chart-line"></i><br>
+                    <strong>Key Insight:</strong> A neural network with random weights is like a baby – it knows nothing. After training on thousands of examples, those same weights are fine‑tuned, and the network becomes an expert. The "intelligence" is in the weights!
+                </div>
+                <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Neural networks learn by making mistakes and adjusting. This simple idea – try, fail, learn, repeat – is at the heart of all modern AI.</div>
+            </div>
+            <div class="quiz-area" id="quizMod3">
+                <h3>🧪 Quiz: How Networks Learn – True or False</h3>
+                <div class="level-selector" id="mod3Levels">
+                    <button class="level-btn selected" data-level="easy">🐣 Easy</button>
+                    <button class="level-btn" data-level="medium">🐥 Medium</button>
+                    <button class="level-btn" data-level="hard">🦉 Hard</button>
+                </div>
+                <div id="mod3QuizContainer"></div>
+            </div>
+        </div>
+
+        <!-- MODULE 4 -->
+        <div class="module-content" id="module4Content">
+            <div class="theory-block">
+                <h2><i class="fas fa-globe" style="color:#c2185b;"></i> Neural Networks in the Real World & Wrap‑Up</h2>
+                <p>Neural networks power some of the most amazing AI applications we use every day. Let's explore where you can find them – and reflect on what you've learned.</p>
+                <div class="applications-grid">
+                    <div class="app-card">
+                        <i class="fas fa-camera"></i><br>
+                        <strong>Image Recognition</strong><br>
+                        <small>Your phone's camera detects faces, scenes, and objects using neural networks.</small>
+                    </div>
+                    <div class="app-card">
+                        <i class="fas fa-microphone-alt"></i><br>
+                        <strong>Voice Assistants</strong><br>
+                        <small>Siri and Alexa use neural networks to understand your speech and respond.</small>
+                    </div>
+                    <div class="app-card">
+                        <i class="fas fa-language"></i><br>
+                        <strong>Translation</strong><br>
+                        <small>Google Translate uses deep neural networks to convert between languages.</small>
+                    </div>
+                    <div class="app-card">
+                        <i class="fas fa-car"></i><br>
+                        <strong>Self-Driving Cars</strong><br>
+                        <small>Neural networks process camera and sensor data to navigate roads safely.</small>
+                    </div>
+                    <div class="app-card">
+                        <i class="fas fa-x-ray"></i><br>
+                        <strong>Medical Diagnosis</strong><br>
+                        <small>AI scans X‑rays and MRIs using neural networks to detect diseases early.</small>
+                    </div>
+                    <div class="app-card">
+                        <i class="fas fa-gamepad"></i><br>
+                        <strong>Game AI</strong><br>
+                        <small>Neural networks power intelligent enemies and adaptive difficulty in video games.</small>
+                    </div>
+                </div>
+                <h3>🤔 Reflection Questions</h3>
+                <ul>
+                    <li>What surprised you most about how neural networks work?</li>
+                    <li>How does your creative model represent <strong>learning</strong>?</li>
+                    <li>Can you think of a problem in your daily life that a neural network could help solve?</li>
+                    <li>What animal would you research that has a complex nervous system? (Octopus? Dolphin? Crow?)</li>
+                </ul>
+                <button class="expand-btn" onclick="toggleDetail('detail4')">🌟 Cool Fact: Animals with Amazing Nervous Systems</button>
+                <div id="detail4" class="extra-detail">
+                    <p>🐙 <strong>Octopus:</strong> Has a distributed brain – most of its neurons are in its arms! Each arm can think and react independently, which is very different from our centralized brain.</p>
+                    <p>🐬 <strong>Dolphin:</strong> Has a brain with a highly folded cortex, similar to humans. Dolphins show complex social behaviors, self‑awareness, and even use tools.</p>
+                    <p>🐦 <strong>Crow:</strong> Despite having a small brain, crows can solve puzzles, use tools, and even recognize human faces – showing that intelligence doesn't always require a big brain.</p>
+                </div>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Review Key Concepts</strong>
+                        <small>Neurons, connections, weights, layers, training – these are the building blocks of all neural networks.</small>
+                    </div>
+                    <div class="tip-card">
+                        <i class="fas fa-draw-polygon"></i>
+                        <strong>Visualize the Flow</strong>
+                        <small>Remember: input → hidden layers → output. Each layer learns more complex patterns.</small>
+                    </div>
+                    <div class="tip-card">
+                        <i class="fas fa-sync-alt"></i>
+                        <strong>Learning = Adjusting Weights</strong>
+                        <small>Try, fail, adjust, repeat. That's how both brains and neural networks learn!</small>
+                    </div>
+                    <div class="tip-card">
+                        <i class="fas fa-flask"></i>
+                        <strong>Stay Curious</strong>
+                        <small>The brain still holds many mysteries. Studying it helps us build better AI – and vice versa!</small>
+                    </div>
+                </div>
+                <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Neural networks are one of the most powerful ideas in AI – inspired by the brain, built with math, and used everywhere from your phone to hospitals. Understanding them is like peeking under the hood of the future!</div>
+            </div>
+            <div class="quiz-area" id="quizMod4">
+                <h3>🏆 Final Quiz: Applications & Wrap‑Up – True or False</h3>
+                <div class="level-selector" id="mod4Levels">
+                    <button class="level-btn selected" data-level="easy">🌟 Easy</button>
+                    <button class="level-btn" data-level="medium">✨ Medium</button>
+                    <button class="level-btn" data-level="hard">🚀 Hard</button>
+                </div>
+                <div id="mod4QuizContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- GLOBAL PLAYER STATE ----------
+            let p1Score = 0,
+                p2Score = 0;
+            const p1NameInput = document.getElementById('player1Name');
+            const p2NameInput = document.getElementById('player2Name');
+            const p1ScoreSpan = document.getElementById('player1GlobalScore');
+            const p2ScoreSpan = document.getElementById('player2GlobalScore');
+            const avatar1Btn = document.getElementById('avatar1Btn');
+            const avatar2Btn = document.getElementById('avatar2Btn');
+            const avatarPopup = document.getElementById('avatarPopup');
+            const p1Card = document.getElementById('player1Card');
+            const p2Card = document.getElementById('player2Card');
+            let currentAvatarTarget = 1;
+
+            function updateGlobalScores() {
+                p1ScoreSpan.textContent = p1Score;
+                p2ScoreSpan.textContent = p2Score;
+            }
+
+            const animalEmojis = ['🐱', '🐶', '🐰', '🦊', '🐼', '🐨', '🐸', '🐵', '🦁', '🐯', '🐮', '🐷', '🐻', '🐔', '🦄'];
+
+            function buildAvatarPopup() {
+                avatarPopup.innerHTML = '';
+                animalEmojis.forEach(emoji => {
+                    const div = document.createElement('div');
+                    div.className = 'avatar-option';
+                    div.textContent = emoji;
+                    div.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (currentAvatarTarget === 1) avatar1Btn.textContent = emoji;
+                        else avatar2Btn.textContent = emoji;
+                        avatarPopup.classList.remove('show');
+                    });
+                    avatarPopup.appendChild(div);
+                });
+            }
+            buildAvatarPopup();
+            avatar1Btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentAvatarTarget = 1;
+                const r = avatar1Btn.getBoundingClientRect();
+                avatarPopup.style.top = (r.bottom + window.scrollY + 8) + 'px';
+                avatarPopup.style.left = (r.left + window.scrollX) + 'px';
+                avatarPopup.classList.toggle('show');
+            });
+            avatar2Btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentAvatarTarget = 2;
+                const r = avatar2Btn.getBoundingClientRect();
+                avatarPopup.style.top = (r.bottom + window.scrollY + 8) + 'px';
+                avatarPopup.style.left = (r.left + window.scrollX) + 'px';
+                avatarPopup.classList.toggle('show');
+            });
+            document.addEventListener('click', () => avatarPopup.classList.remove('show'));
+
+            // Module switching
+            const moduleTabs = document.querySelectorAll('.module-tab');
+            const moduleContents = document.querySelectorAll('.module-content');
+            moduleTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const modId = tab.getAttribute('data-module');
+                    moduleTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    moduleContents.forEach(c => c.classList.remove('active'));
+                    document.getElementById(`module${modId}Content`).classList.add('active');
+                    p1Card.classList.remove('active-turn');
+                    p2Card.classList.remove('active-turn');
+                });
+            });
+
+            window.toggleDetail = function(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('show');
+            };
+
+            // ---------- QUIZ DATA ----------
+            const quizData = {
+                1: {
+                    easy: [
+                        { q: "Neural networks are inspired by the human brain.", answer: true },
+                        { q: "The brain has cells called neurons that process information.", answer: true },
+                        { q: "Neural networks are exact copies of real brains.", answer: false }
+                    ],
+                    medium: [
+                        { q: "Artificial neural networks have neurons and connections like the brain.", answer: true },
+                        { q: "The human brain has about 86 billion neurons.", answer: true },
+                        { q: "Neural networks learn in the same complex way as the human brain.", answer: false }
+                    ],
+                    hard: [
+                        { q: "The connections between neurons are called synapses in the brain.", answer: true },
+                        { q: "Artificial neural networks process information in layers.", answer: true },
+                        { q: "A single artificial neuron is as powerful as a real neuron.", answer: false }
+                    ]
+                },
+                2: {
+                    easy: [
+                        { q: "Weights determine how important an input is to a neuron.", answer: true },
+                        { q: "An artificial neuron receives inputs and produces an output.", answer: true },
+                        { q: "Neural networks have only one layer.", answer: false }
+                    ],
+                    medium: [
+                        { q: "The input layer receives raw data like image pixels.", answer: true },
+                        { q: "Hidden layers are where the network learns complex patterns.", answer: true },
+                        { q: "The output layer is in the middle of the network.", answer: false }
+                    ],
+                    hard: [
+                        { q: "Deep learning means a network has many hidden layers.", answer: true },
+                        { q: "Each layer in a neural network learns the same type of features.", answer: false },
+                        { q: "A neuron fires only if the weighted sum of inputs is high enough.", answer: true }
+                    ]
+                },
+                3: {
+                    easy: [
+                        { q: "Neural networks learn by adjusting weights.", answer: true },
+                        { q: "Training means showing the network many examples.", answer: true },
+                        { q: "A network with random weights is already an expert.", answer: false }
+                    ],
+                    medium: [
+                        { q: "Backpropagation sends error signals backward to adjust weights.", answer: true },
+                        { q: "The more training examples, the better the network can learn.", answer: true },
+                        { q: "Networks learn perfectly after seeing just one example.", answer: false }
+                    ],
+                    hard: [
+                        { q: "The error in a prediction tells the network how to adjust its weights.", answer: true },
+                        { q: "Training a neural network always requires millions of examples.", answer: false },
+                        { q: "The same learning process is used for image recognition and language tasks.", answer: true }
+                    ]
+                },
+                4: {
+                    easy: [
+                        { q: "Neural networks are used in self-driving cars.", answer: true },
+                        { q: "Voice assistants like Siri use neural networks.", answer: true },
+                        { q: "Neural networks can only recognize images, not speech.", answer: false }
+                    ],
+                    medium: [
+                        { q: "Medical AI uses neural networks to analyze X‑rays and MRIs.", answer: true },
+                        { q: "Google Translate uses neural networks for language translation.", answer: true },
+                        { q: "Neural networks are only used in research labs, not in real products.", answer: false }
+                    ],
+                    hard: [
+                        { q: "An octopus has most of its neurons in its arms, not its head.", answer: true },
+                        { q: "Dolphins show self‑awareness and have complex social behaviors.", answer: true },
+                        { q: "Crows cannot solve puzzles or use tools despite their brain size.", answer: false }
+                    ]
+                }
+            };
+
+            // ---------- QUIZ STATE ----------
+            const quizState = {
+                1: { level: null, qs: [], idx: 0, turn: 1, active: false, cp1: 0, cp2: 0, answered: false },
+                2: { level: null, qs: [], idx: 0, turn: 1, active: false, cp1: 0, cp2: 0, answered: false },
+                3: { level: null, qs: [], idx: 0, turn: 1, active: false, cp1: 0, cp2: 0, answered: false },
+                4: { level: null, qs: [], idx: 0, turn: 1, active: false, cp1: 0, cp2: 0, answered: false }
+            };
+
+            function getName(n) { return n === 1 ? (p1NameInput.value || 'Player 1') : (p2NameInput.value ||
+                    'Player 2'); }
+
+            function clearTurn() { p1Card.classList.remove('active-turn');
+                p2Card.classList.remove('active-turn'); }
+
+            function setTurn(modId) {
+                const s = quizState[modId];
+                if (!s.active) return;
+                p1Card.classList.remove('active-turn');
+                p2Card.classList.remove('active-turn');
+                if (s.turn === 1) p1Card.classList.add('active-turn');
+                else p2Card.classList.add('active-turn');
+            }
+
+            function renderQuiz(modId) {
+                const s = quizState[modId];
+                const container = document.getElementById(`mod${modId}QuizContainer`);
+                if (!s.active || !s.qs.length) {
+                    container.innerHTML = '<p style="padding:1rem;">Select a level to start the quiz.</p>';
+                    clearTurn();
+                    return;
+                }
+                const q = s.qs[s.idx];
+                const turnPlayer = s.turn;
+                const playerName = getName(turnPlayer);
+                let html = `
+                    <div class="quiz-play-area">
+                        <div class="turn-indicator">🎯 It's <strong>${playerName}</strong>'s turn</div>
+                        <div class="question-text">📌 ${q.q}</div>
+                        <div class="answer-buttons">
+                            <button class="answer-btn btn-yes" id="answerYesBtn">True ✅</button>
+                            <button class="answer-btn btn-no" id="answerNoBtn">False ❌</button>
+                        </div>
+                        <div id="feedbackArea" class="feedback-message"></div>
+                        <div class="score-summary">📊 This level: ${getName(1)} correct: <span id="localP1">0</span> | ${getName(2)} correct: <span id="localP2">0</span></div>
+                    </div>`;
+                container.innerHTML = html;
+                document.getElementById('answerYesBtn').addEventListener('click', () => handleAnswer(modId,
+                    true));
+                document.getElementById('answerNoBtn').addEventListener('click', () => handleAnswer(modId, false));
+                updateLocalScores(modId);
+                setTurn(modId);
+            }
+
+            function updateLocalScores(modId) {
+                const lp1 = document.getElementById('localP1'),
+                    lp2 = document.getElementById('localP2');
+                if (!lp1 || !lp2) return;
+                const s = quizState[modId];
+                lp1.textContent = s.cp1 || 0;
+                lp2.textContent = s.cp2 || 0;
+            }
+
+            function handleAnswer(modId, playerAnswer) {
+                const s = quizState[modId];
+                if (!s.active || s.qs.length === 0 || s.answered) return;
+                s.answered = true;
+                const q = s.qs[s.idx];
+                const isCorrect = (playerAnswer === q.answer);
+                const turnPlayer = s.turn;
+                if (isCorrect) {
+                    if (turnPlayer === 1) { p1Score++;
+                        s.cp1 = (s.cp1 || 0) + 1; } else { p2Score++;
+                        s.cp2 = (s.cp2 || 0) + 1; }
+                    updateGlobalScores();
+                    updateLocalScores(modId);
+                }
+                const fb = document.getElementById('feedbackArea');
+                const playerName = getName(turnPlayer);
+                if (isCorrect) {
+                    fb.innerHTML = `<span style="color:#00b894;">✅ Correct! +1 point for ${playerName}</span>`;
+                } else {
+                    fb.innerHTML =
+                        `<span style="color:#d63031;">❌ Wrong! The correct answer is ${q.answer ? 'True' : 'False'}.</span>`;
+                }
+                document.getElementById('answerYesBtn').disabled = true;
+                document.getElementById('answerNoBtn').disabled = true;
+                setTimeout(() => {
+                    s.answered = false;
+                    if (s.idx < s.qs.length - 1) {
+                        s.idx++;
+                        s.turn = s.turn === 1 ? 2 : 1;
+                        renderQuiz(modId);
+                    } else {
+                        s.active = false;
+                        const container = document.getElementById(`mod${modId}QuizContainer`);
+                        container.innerHTML = `
+                            <div class="quiz-play-area">
+                                <h3>🎉 Level Complete!</h3>
+                                <p>${getName(1)}: ${s.cp1||0} correct | ${getName(2)}: ${s.cp2||0} correct</p>
+                                <p>Choose another level to keep playing.</p>
+                            </div>`;
+                        clearTurn();
+                    }
+                }, 1800);
+            }
+
+            function startQuiz(modId, level) {
+                const qs = quizData[modId]?.[level];
+                if (!qs) return;
+                const s = quizState[modId];
+                s.level = level;
+                s.qs = [...qs];
+                s.idx = 0;
+                s.turn = 1;
+                s.active = true;
+                s.cp1 = 0;
+                s.cp2 = 0;
+                s.answered = false;
+                renderQuiz(modId);
+            }
+
+            function attachLevelListeners(modId) {
+                const container = document.getElementById(`mod${modId}Levels`);
+                if (!container) return;
+                container.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('level-btn')) {
+                        const lvl = e.target.getAttribute('data-level');
+                        container.querySelectorAll('.level-btn').forEach(b => b.classList.remove(
+                            'selected'));
+                        e.target.classList.add('selected');
+                        startQuiz(modId, lvl);
+                    }
+                });
+            }
+            [1, 2, 3, 4].forEach(id => attachLevelListeners(id));
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`mod${i}QuizContainer`).innerHTML =
+                    '<p style="padding:1rem;">Select a level to start.</p>';
+            }
+            window.addEventListener('load', updateGlobalScores);
+        })();
+    </script>
+</body>
+</html>
